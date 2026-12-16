@@ -22,6 +22,7 @@ class Balancer:
         Lockin: SR86x,
         frequency: Parameter,
         integration_time: float = 2,
+        gain=1
     ):
         if type(control) == tuple:
             self.vcontrolamp = control[0]
@@ -53,6 +54,8 @@ class Balancer:
         self.V0x = 0
         self.VOy = 0
         self.drive_voltage = 0
+
+        self.gain = gain
 
         self.vc = 0
         self.vr = 0
@@ -106,7 +109,7 @@ class Balancer:
         for i in range(len(coordinates)):
             self.update_control(*coordinates[i])
             time.sleep(self.int_time)
-            L[i] = self.li.X(), self.li.Y()
+            L[i] = self.li.X()/gain, self.li.Y()/gain
         if self.twoparams == False:
 
             L *= self.multiplier
@@ -169,7 +172,7 @@ class Balancer:
 
 
 class Capacitance:
-    def __init__(self, parent: Balancer):
+    def __init__(self, parent: Balancer, gain=parent_bal.gain):
         """
         parent is the Balancer which this Capacitance object belongs to
         """
@@ -202,10 +205,10 @@ class Capacitance:
                 Kc1 = self.parent_bal.Kc[0]
                 Kc2 = self.parent_bal.Kc[1]
                 lockin = self.parent_bal.li
-                V0xprime = V0x + (Kr1 * lockin.Y() - Kr2 * lockin.X()) / (
+                V0xprime = V0x + (Kr1 * lockin.Y()/gain - Kr2 * lockin.X()/gain) / (
                     Kc1 * Kr2 - Kr1 * Kc2
                 )
-                V0yprime = V0y + (Kc2 * lockin.X() - Kc1 * lockin.Y()) / (
+                V0yprime = V0y + (Kc2 * lockin.X()/gain - Kc1 * lockin.Y()/gain) / (
                     Kc1 * Kr2 - Kr1 * Kc2
                 )
                 return self.parent_bal.calculate_capacitance(V0xprime, V0yprime)
@@ -217,7 +220,7 @@ class Capacitance:
 
 
 class Conductance:
-    def __init__(self, parent: Balancer):
+    def __init__(self, parent: Balancer, gain=parent_bal.gain):
         """
         parent is the Balancer which this Conductane object belongs to
         """
@@ -250,10 +253,10 @@ class Conductance:
                 Kc1 = self.parent_bal.Kc[0]
                 Kc2 = self.parent_bal.Kc[1]
                 lockin = self.parent_bal.li
-                V0xprime = V0x + (Kr1 * lockin.Y() - Kr2 * lockin.X()) / (
+                V0xprime = V0x + (Kr1 * lockin.Y()/gain - Kr2 * lockin.X()/gain) / (
                     Kc1 * Kr2 - Kr1 * Kc2
                 )
-                V0yprime = V0y + (Kc2 * lockin.X() - Kc1 * lockin.Y()) / (
+                V0yprime = V0y + (Kc2 * lockin.X()/gain - Kc1 * lockin.Y()/gain) / (
                     Kc1 * Kr2 - Kr1 * Kc2
                 )
                 return self.parent_bal.calculate_conductance(V0xprime, V0yprime)
